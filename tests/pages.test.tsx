@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EntryView, HomeView, ShelfView, langOf, type HubEntry } from "@/components/hub-views";
-import { renderArticle } from "@/lib/render-entry";
+import { renderArticle, wrapTables } from "@/lib/render-entry";
 import Home from "@/app/page";
 import KnowledgePage from "@/app/knowledge/page";
 import DiaryPage from "@/app/diary/page";
@@ -120,7 +120,7 @@ describe("entries", () => {
   });
 
   it("drops the repeated title, demotes later h1s and makes code focusable", async () => {
-    const html = await renderArticle("# Title\n\nText\n\n# Later\n\n```js\nx\n```\n");
+    const html = await renderArticle("# Title\n\nText\n\n# Later\n\n```js\nx\n```\n", "Title");
     expect(html).not.toContain("<h1>");
     expect(html).toContain("<h2>Later</h2>");
     expect(html).toContain('<pre tabindex="0">');
@@ -164,8 +164,18 @@ describe("follow-ups", () => {
     expect(meta.twitter).toMatchObject({ title: "Keep large integer input out of floating point" });
   });
 
+  it("keeps a first heading that differs from the page title (as an h2)", async () => {
+    const html = await renderArticle("# JavaScript Fundamentals\n\nText\n", "JavaScript Basics");
+    expect(html).toContain("<h2>JavaScript Fundamentals</h2>");
+    expect(await renderArticle("#  javascript   basics \n\nText\n", "JavaScript Basics")).not.toContain("<h2>");
+  });
+
+  it("wraps /private Markdown tables in the same scroll region", () => {
+    expect(wrapTables("<table><tr><td>1</td></tr></table>")).toBe('<div class="rs-table" role="region" aria-label="Table" tabindex="0"><table><tr><td>1</td></tr></table></div>');
+  });
+
   it("renders GFM tables inside a scroll region", async () => {
-    const html = await renderArticle("| a | b |\n|---|---|\n| 1 | 2 |\n");
+    const html = await renderArticle("| a | b |\n|---|---|\n| 1 | 2 |\n", "T");
     expect(html).toContain('<div class="rs-table" role="region" aria-label="Table" tabindex="0"><table>');
     expect(html).toContain("</table></div>");
   });

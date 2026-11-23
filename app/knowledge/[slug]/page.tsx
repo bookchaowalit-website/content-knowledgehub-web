@@ -30,5 +30,5 @@ export default async function EntryPage({ params, searchParams }: Props) {
   const entry = getEntryBySlug('knowledge', (await params).slug);
   const search = (await searchParams) ?? {};
   if (!entry) notFound();
-  return <EntryView shelf="knowledge" entry={entry} html={await renderArticle(entry.content)} siblings={getEntries('knowledge')} q={first(search.q).slice(0, 200)} from={first(search.shelf)} />;
+  return <EntryView shelf="knowledge" entry={entry} html={await renderArticle(entry.content, entry.frontmatter.title)} siblings={getEntries('knowledge')} q={first(search.q).slice(0, 200)} from={first(search.shelf)} />;
 }
