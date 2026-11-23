@@ -168,6 +168,12 @@ describe("follow-ups", () => {
     const html = await renderArticle("# JavaScript Fundamentals\n\nText\n", "JavaScript Basics");
     expect(html).toContain("<h2>JavaScript Fundamentals</h2>");
     expect(await renderArticle("#  javascript   basics \n\nText\n", "JavaScript Basics")).not.toContain("<h2>");
+    // Only a real level-1 heading counts: an indented code line, a "#tag" line or an h2 is content.
+    expect(await renderArticle("    # Title\n\nText\n", "Title")).toContain("<code># Title");
+    expect(await renderArticle("#Title\n\nText\n", "Title")).toContain("#Title");
+    expect(await renderArticle("## Title\n\nText\n", "Title")).toContain("<h2>Title</h2>");
+    expect(await renderArticle("Title\n=====\n\nText\n", "Title")).not.toContain("Title");
+    expect(await renderArticle("# Title", "Title")).toBe("");
   });
 
   it("wraps /private Markdown tables in the same scroll region", () => {

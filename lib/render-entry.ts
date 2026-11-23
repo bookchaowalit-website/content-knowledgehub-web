@@ -14,6 +14,10 @@ export function wrapTables(html: string): string {
     .replace(/<\/table>/g, '</table></div>');
 }
 
+const textOf = (node: object): string =>
+  ('value' in node && typeof node.value === 'string' ? node.value : '') +
+  ('children' in node && Array.isArray(node.children) ? node.children.map(textOf).join('') : '');
+
 const sameText = (a: string, b: string) => a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
 
 /**
@@ -22,8 +26,10 @@ const sameText = (a: string, b: string) => a.replace(/\s+/g, ' ').trim().toLower
  * one h1). Code blocks scroll sideways, so they take focus for keyboard scrolling.
  */
 export async function renderArticle(content: string, title: string): Promise<string> {
-  const first = /^\s*# ([^\n]*)\n/.exec(content);
-  const body = first && sameText(first[1], title) ? content.slice(first[0].length) : content;
+  // Ask the Markdown parser what the first block is, so an indented code line or a "#tag" line is never taken for it.
+  const first = remark().use(gfm).parse(content).children[0];
+  const repeatsTitle = first?.type === 'heading' && first.depth === 1 && sameText(textOf(first), title);
+  const body = repeatsTitle && first.position ? content.slice(first.position.end.offset) : content;
   return wrapTables((await renderEntry(body))
     .replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>')
     .replace(/<pre>/g, '<pre tabindex="0">'));
