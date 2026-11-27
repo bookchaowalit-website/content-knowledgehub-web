@@ -8,12 +8,15 @@ Last reviewed: 2026-11-28 · commit `103c3a4`
 
 ```mermaid
 flowchart LR
-  AUTHOR["owner/AI แก้ content/*.mdx"] --> CI["CI: lint, typecheck, tests, build, security scan"]
-  CI --> DEPLOY["Vercel build + deploy-smoke ตรวจ /api/health เทียบ commit [ต้องยืนยัน: deploy จาก push main]"]
+  AUTHOR["owner/AI แก้ content/*.mdx"] --> REVIEW["owner ตรวจและอนุมัติฉบับสุดท้าย (publication-policy; แก้ฉบับที่อนุมัติแล้วต้องตรวจซ้ำ)"]
+  REVIEW --> PUSH["push / PR"]
+  PUSH --> CI["CI: lint, typecheck, tests, build, security scan (ไม่ deploy)"]
+  REVIEW -.->|"deploy: Vercel CLI หรือ Git link [ต้องยืนยัน]"| DEPLOY["Vercel production"]
+  DEPLOY -->|"deployment_status success หรือสั่งเอง (ไม่รอ CI)"| SMOKE["deploy-smoke ตรวจ /api/health เทียบ commit"]
   READER["ผู้อ่านสาธารณะ"] --> HOME["/ index: filter shelf + ค้นหา title/body/tag"]
   DEPLOY --> HOME
-  HOME --> ENTRY["/shelf/slug (static)"]
-  MCP["MCP client"] --> RPC["POST /api/mcp (JSON-RPC, validate input)"]
+  HOME --> ENTRY["/shelf/slug: หน้าอ่านจาก MDX ในรีโป (render ตามคำขอ เพราะอ่าน searchParams)"]
+  MCP["JSON-RPC client (curl/สคริปต์)"] --> RPC["POST /api/mcp (MCP บางส่วน: initialize, tools/list, tools/call; result เป็นข้อมูลตรง ไม่ใช่ content array; ไม่มี streaming/session)"]
   RPC --> CONTENT["อ่านไฟล์ content ชุดเดียวกัน"]
   RPC -->|"input/method ผิด"| RPCERR["JSON-RPC error"]
   OWNER["owner"] --> CF["Cloudflare Access ที่ /private"]
@@ -22,16 +25,16 @@ flowchart LR
   JWT -->|yes| TOKEN["mint token knowledge:read อายุ 60 วินาที (key ของแอป)"]
   TOKEN --> STORE["GET knowledge-api /api/v1/store/... (no-store)"]
   STORE --> VIEW["เรนเดอร์ folder / markdown / text / image; อื่นๆ เป็น download (/private/raw)"]
-  ENTRY -->|error| SENTRY["Sentry (ถ้ามี DSN)"]
+  ENTRY -->|error| SENTRY["Sentry (ถ้ามี DSN; beforeSend ลบ request/user/breadcrumbs/extra, เก็บเฉพาะ contexts ของแพลตฟอร์ม, ตัด ?query/#hash ในข้อความ/ชื่อไฟล์/transaction)"]
 ```
 
-Sources: `lib/private.ts`, `app/private/owner.ts`, `app/private/[space]/[[...path]]/page.tsx`, `app/private/raw/[space]/[...path]/route.ts`, `lib/mcp.ts`, `app/api/mcp/route.ts`, `app/api/health/route.ts`, `lib/mdx.ts`, `components/hub-views.tsx`, `.github/workflows/deploy-smoke.yml`, `PRODUCT.md`, `README.md`
+Sources: `lib/private.ts`, `app/private/owner.ts`, `app/private/[space]/[[...path]]/page.tsx`, `app/private/raw/[space]/[...path]/route.ts`, `lib/mcp.ts`, `app/api/mcp/route.ts`, `app/api/health/route.ts`, `lib/mdx.ts`, `components/hub-views.tsx`, `.github/workflows/deploy-smoke.yml`, `components/mcp-docs.tsx`, `content/docs/publication-policy.mdx`, `lib/sentry.ts`, `PRODUCT.md`, `README.md`
 
 หมายเหตุ: `PRODUCT.md` (2026-11-03) ระบุว่า push เข้า main ไม่ deploy (Vercel Git link ชี้ชื่อรีโปเก่า) ขณะที่มี workflow deploy-smoke ที่ทำงานตาม deployment status: สถานะจริงของ Git deploy ตอนนี้ [ต้องยืนยัน]; ไม่มีการ sync เนื้อหาสาธารณะจาก knowledge store (curate มือในรีโป)
 
 ## To-Be (specs/002-private-shelf/spec.md)
 
-SPEC-002 ("one docs URL") กำหนดให้ `/private` แสดงทุก private space ของ knowledge store หลัง Cloudflare Access โดยตรวจ JWT ซ้ำในแอปและใช้ token read อายุ 60 วินาที ซึ่งตรงกับ As-Is ข้างบน (แผนภาพเดียวกัน) ส่วนที่ spec ระบุเป็นงานต่อ: การเลิกใช้ solo-web `/knowledge`
+SPEC-002 ("one docs URL") กำหนดให้ `/private` แสดง private space ของ knowledge store หลัง Cloudflare Access โดยตรวจ JWT ซ้ำในแอปและใช้ token read อายุ 60 วินาที; As-Is แสดงเฉพาะ space ที่ตั้งใน `KNOWLEDGE_HUB_PRIVATE_SPACES` (space อื่นได้ 404, AC-02) ไม่ใช่ทุก space โดยอัตโนมัติ ส่วนที่เหลือตรงกับแผนภาพ As-Is ส่วนที่ spec ระบุเป็นงานต่อ: การเลิกใช้ solo-web `/knowledge`
 
 ```mermaid
 flowchart LR
@@ -39,7 +42,7 @@ flowchart LR
   CF --> JWT{"ตรวจ Access JWT ซ้ำในแอป"}
   JWT -->|no| NF["404"]
   JWT -->|yes| TOKEN["token knowledge:read 60 วินาที"]
-  TOKEN --> STORE["อ่านสดจาก knowledge-api store"]
+  TOKEN --> STORE["อ่านสดจาก knowledge-api store (เฉพาะ space ที่ตั้งค่าไว้)"]
   STORE --> VIEW["browse folder, render markdown/text/image, download"]
 ```
 
