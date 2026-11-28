@@ -11,7 +11,7 @@ flowchart LR
   AUTHOR["owner/AI แก้ content/*.mdx"] --> REVIEW["owner ตรวจและอนุมัติฉบับสุดท้าย (publication-policy; แก้ฉบับที่อนุมัติแล้วต้องตรวจซ้ำ)"]
   REVIEW --> PUSH["push / PR"]
   PUSH --> CI["CI: lint, typecheck, tests, build, security scan (ไม่ deploy)"]
-  REVIEW -.->|"deploy: Vercel CLI หรือ Git link [ต้องยืนยัน]"| DEPLOY["Vercel production"]
+  PUSH -->|"Vercel Git link deploy บน push main (ตรวจ 2026-11-28; ไม่รอ CI)"| DEPLOY["Vercel production; production = main HEAD 37905df"]
   DEPLOY -->|"deployment_status success หรือสั่งเอง (ไม่รอ CI)"| SMOKE["deploy-smoke ตรวจ /api/health เทียบ commit"]
   READER["ผู้อ่านสาธารณะ"] --> HOME["/ index: filter shelf + ค้นหา title/body/tag"]
   DEPLOY --> HOME
@@ -30,7 +30,7 @@ flowchart LR
 
 Sources: `lib/private.ts`, `app/private/owner.ts`, `app/private/[space]/[[...path]]/page.tsx`, `app/private/raw/[space]/[...path]/route.ts`, `lib/mcp.ts`, `app/api/mcp/route.ts`, `app/api/health/route.ts`, `lib/mdx.ts`, `components/hub-views.tsx`, `.github/workflows/deploy-smoke.yml`, `components/mcp-docs.tsx`, `content/docs/publication-policy.mdx`, `lib/sentry.ts`, `PRODUCT.md`, `README.md`
 
-หมายเหตุ: `PRODUCT.md` (2026-11-03) ระบุว่า push เข้า main ไม่ deploy (Vercel Git link ชี้ชื่อรีโปเก่า) ขณะที่มี workflow deploy-smoke ที่ทำงานตาม deployment status: สถานะจริงของ Git deploy ตอนนี้ [ต้องยืนยัน]; ไม่มีการ sync เนื้อหาสาธารณะจาก knowledge store (curate มือในรีโป)
+หมายเหตุ: `PRODUCT.md` (2026-11-03) ระบุว่า push เข้า main ไม่ deploy (Vercel Git link ชี้ชื่อรีโปเก่า) แต่ตรวจ Vercel API 2026-11-28 แล้ว Git link ชี้ repo นี้ production branch `main` จึง push เข้า main deploy ได้ตามที่ workflow deploy-smoke สมมติ; production = main HEAD 37905df (deploy ผ่าน Vercel Git); ไม่มีการ sync เนื้อหาสาธารณะจาก knowledge store (curate มือในรีโป)
 
 ## To-Be (specs/002-private-shelf/spec.md)
 
@@ -55,8 +55,8 @@ Sources: `specs/002-private-shelf/spec.md`
 | G1 | /private อ่านจาก knowledge store หลัง Access + JWT ซ้ำ → ตาม SPEC-002 AC-01..AC-07 | done | claude | `specs/002-private-shelf/spec.md` (implemented; live 2026-11-03), `tests/private.test.mjs` |
 | G2 | solo-web `/knowledge` ยังอยู่ → เลิกใช้ (spec ระบุเป็น follow-up นอกขอบเขต) | todo | owner | `specs/002-private-shelf/spec.md` §2 Out of scope |
 | G3 | ไม่มีการวัดผลหรือ analytics event และไม่มี KPI baseline → วัดตามแผน KPI | decide | owner | `docs/measurement/KPI-PLAN.md`; `PRODUCT.md` |
-| G4 | PRODUCT.md ว่า push main ไม่ deploy → ผูก Vercel Git ให้ push main deploy ตามที่ deploy-smoke สมมติ | decide | owner | `PRODUCT.md` §Current state (D9); `.github/workflows/deploy-smoke.yml` |
+| G4 | PRODUCT.md ว่า push main ไม่ deploy → ผูก Vercel Git ให้ push main deploy ตามที่ deploy-smoke สมมติ | done | owner | `PRODUCT.md` §Current state (D9); `.github/workflows/deploy-smoke.yml`; Vercel API 2026-11-28: project `bookchaowalit-knowledgehub-frontend` Git link → `bookchaowalit-website/content-knowledgehub-web`, production branch `main` |
 
 ## Open questions
 
-- Production รัน commit ล่าสุดของ main หรือไม่ (ตรวจที่ `/api/health`)
+- เรื่อง deploy ไม่มีคำถามค้าง: Vercel Git link ชี้ repo นี้ branch `main` (ตรวจ 2026-11-28) production = main HEAD 37905df
