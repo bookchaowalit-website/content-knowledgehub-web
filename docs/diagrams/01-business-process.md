@@ -9,7 +9,8 @@ Last reviewed: 2026-11-28 · commit `103c3a4`
 ```mermaid
 flowchart LR
   AUTHOR["owner/AI แก้ content/*.mdx"] --> REVIEW["owner ตรวจและอนุมัติฉบับสุดท้าย (publication-policy; แก้ฉบับที่อนุมัติแล้วต้องตรวจซ้ำ)"]
-  REVIEW --> PUSH["push / PR"]
+  REVIEW --> LOCAL["ตรวจ content-loading + build แล้วดูหน้าอ่านก่อน push main (publication-policy ข้อ 4; Vercel ไม่รอ CI)"]
+  LOCAL --> PUSH["push / PR"]
   PUSH --> CI["CI: lint, typecheck, tests, build, security scan (ไม่ deploy)"]
   PUSH -->|"Vercel Git link deploy บน push main (ตรวจ 2026-11-28; ไม่รอ CI)"| DEPLOY["Vercel production; production = main HEAD 37905df"]
   DEPLOY -->|"deployment_status success หรือสั่งเอง (ไม่รอ CI)"| SMOKE["deploy-smoke ตรวจ /api/health เทียบ commit"]
