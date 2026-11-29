@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { EntryView, SITE } from '@/components/hub-views';
 import { getEntries, getEntryBySlug } from '@/lib/mdx';
 import { renderArticle } from '@/lib/render-entry';
+import { socialCard } from '../../../lib/social-card';
 
 type Search = { q?: string | string[]; shelf?: string | string[] };
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<Search> };
@@ -21,8 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/ideas/${entry.slug}` },
-    openGraph: { type: 'article', url: `${SITE}/ideas/${entry.slug}`, title, description, siteName: 'Knowledge Hub' },
-    twitter: { card: 'summary', title, description },
+    openGraph: { type: 'article', url: `${SITE}/ideas/${entry.slug}`, title, description, siteName: 'Knowledge Hub', ...socialCard(SITE).openGraph },
+    twitter: { ...socialCard(SITE).twitter, title, description },
   };
 }
 
