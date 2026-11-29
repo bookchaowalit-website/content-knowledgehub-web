@@ -11,6 +11,6 @@ export function isShareableOrigin(url: string): boolean {
 /** Image fields the root openGraph / twitter metadata spreads in (a small text card when the origin is not shareable). */
 export function socialCard(origin: string) {
   return isShareableOrigin(origin)
-    ? { openGraph: { images: [OG_IMAGE] }, twitter: { card: "summary_large_image" as const, images: [OG_IMAGE.url] } }
+    ? { openGraph: { images: [OG_IMAGE] }, twitter: { card: "summary_large_image" as const, images: [{ url: OG_IMAGE.url, alt: OG_IMAGE.alt }] } }
     : { openGraph: {}, twitter: { card: "summary" as const } };
 }

@@ -13,6 +13,16 @@ describe("social card", () => {
     expect(OG_IMAGE).toMatchObject({ url: "/og.png", width: 1200, height: 630 });
   });
 
+  it("gives a public origin the image card and any other origin a text card", () => {
+    // literal expectations: a helper that dropped the image would fail here
+    expect(socialCard("https://example.com")).toEqual({
+      openGraph: { images: [{ url: "/og.png", width: 1200, height: 630, alt: OG_IMAGE.alt }] },
+      twitter: { card: "summary_large_image", images: [{ url: "/og.png", alt: OG_IMAGE.alt }] },
+    });
+    expect(OG_IMAGE.alt.length).toBeGreaterThan(0);
+    expect(socialCard("http://localhost:3000")).toEqual({ openGraph: {}, twitter: { card: "summary" } });
+  });
+
   it("puts the card on the root metadata that every page inherits", () => {
     const card = socialCard(String(metadata.metadataBase));
     expect(metadata.openGraph).toMatchObject(card.openGraph);
