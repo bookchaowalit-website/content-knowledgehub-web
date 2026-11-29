@@ -132,7 +132,7 @@ npm start
 
 ## Deployment
 
-The live site is the Vercel project `bookchaowalit-knowledgehub-frontend`, Git-linked to this repository with production branch `main`, so a push to `main` starts a production deploy (production updates once the build succeeds) (verified 2026-11-28 via the Vercel API; production was at `main` HEAD 37905df that day). CI (lint, typecheck, tests, build, security scan) and the Vercel deploy run separately. Never deploy from CI.
+The live site is the Vercel project `bookchaowalit-knowledgehub-frontend`, Git-linked to this repository with production branch `main`, so a push to `main` starts a production deploy (production updates once the build succeeds) (verified 2026-11-28 via the Vercel API; production was at `main` HEAD 37905df that day). CI (lint, typecheck, tests, build, security scan) and the Vercel deploy run separately. Never deploy from CI. Because Vercel does not wait for CI, run the content-loading check and the build locally and read the changed pages before pushing to `main` (publication policy rule 4).
 
 ## Environment Variables
 
