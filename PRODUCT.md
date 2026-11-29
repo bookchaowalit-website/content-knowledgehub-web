@@ -54,7 +54,7 @@ this repository), no analytics events (Vercel Analytics is a dependency but not 
 `docs/measurement/KPI-PLAN.md`). The portfolio card's earlier claim of aggregating 45+ repositories was removed in the
 card claims review; it was never true of this code.
 
-Live and deploy state: https://knowledgehub.bookchaowalit.com (Vercel project `bookchaowalit-knowledgehub-frontend`).
-The Next.js security patch build was deployed by CLI on 2026-10-23 (D9a). Pushes to `main` do not deploy (the Vercel
-project is linked to the old repository name), so the category/link fix, the MCP validation and Sentry reach the live
-site only after the owner reconnects Vercel Git (D9) or approves another CLI deploy.
+Live and deploy state: https://knowledgehub.bookchaowalit.com. The Vercel project
+`bookchaowalit-knowledgehub-frontend` is Git-linked to this repository with production branch `main`, so a push to
+`main` deploys (verified 2026-11-28 via the Vercel API). Production was at `main` HEAD 37905df on that date (last
+deploy made via Vercel Git). CI and the Vercel deploy run separately.
