@@ -2,7 +2,7 @@
 
 A curated public technical reading room built with Next.js, Markdown entries and Tailwind CSS. The content is authored for public use, with synthetic examples and explicit source links.
 
-Live: https://knowledgehub.bookchaowalit.com — 16 entries: seven on Knowledge (including the pages moved from the retired wiki.bookchaowalit.com), three on each other shelf. Product truth and limits: [PRODUCT.md](PRODUCT.md).
+Live: https://knowledgehub.bookchaowalit.com — 16 entries: 12 on the reading list (including the pages moved from the retired wiki.bookchaowalit.com) and four internal pages on About and source (the `docs` folder, plus one knowledge page about file paths). Product truth and limits: [PRODUCT.md](PRODUCT.md).
 
 **Private shelf** (`/private`, owner only, [SPEC-002](specs/002-private-shelf/spec.md)): every private space of the hosted
 knowledge store (knowledge-base, architecture-docs), read live from platform-knowledge-api. Cloudflare Access guards the
@@ -55,6 +55,8 @@ date: 2026-02-22
 tags: [tag1, tag2, category]
 ---
 ```
+
+Optional: `featured: true` lists the entry under Start here (at most three); `internal: true` keeps a knowledge or diary entry off the reading list and on About and source. Entries in `content/docs/` are always on About and source.
 
 ### Categories
 

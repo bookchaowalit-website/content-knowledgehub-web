@@ -21,6 +21,8 @@ tags: ["testing", "public-note"]
 
 Use a real editorial date and a title describing the finished entry. An idea should identify itself as a proposal. A public lab note should state its inputs and limits rather than imply a real-life event.
 
+Two optional flags shape the reading list. `featured: true` puts an entry in Start here, which shows at most three of them, newest first; flag only reader-facing entries. `internal: true` keeps a knowledge or diary entry off the reading list and shows it on About and source, which is where the `docs` folder always goes. The reading time shown on each entry is its word count at 220 words a minute, so it is an estimate.
+
 ## Verify a change
 From the repository root, run `npm test` to load every category, check metadata and render the entry bodies. Run `npm run lint`, `npm run typecheck` and `npm run build` for the application checks. Preview the actual reading URL after the build when changing a slug or renderer.
 
