@@ -39,3 +39,84 @@ html, body { margin: 0; background: var(--rs-bg); }
 @media (min-width: 1024px) {
   .kh-home { grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 56px; }
 }
+
+/* ── Reading room identity (2026-12-11) ─────────────────────────────────────────────────────────────────────
+   A library reading room: bottle-green band and brass, Newsreader with Noto Serif Thai, IBM Plex Mono for call
+   numbers (dates, counts). reader-shell.css stays byte for byte with the shell: the site's look is these token
+   overrides and the .kh-* rules below. Contrast (WCAG formula, light / dark):
+   --rs-fg on --rs-bg 14.9 / 15.0; --rs-muted on --rs-bg 6.5 / 8.6 and on --rs-surface 6.9 / 7.5;
+   --rs-accent on --rs-bg 7.4 / 8.8 and on --rs-surface 7.9 / 7.7; --rs-on-button on --rs-button 10.1 / 7.6;
+   --rs-tag-fg on --rs-tag-bg 7.9 / 8.8; brass text (--kh-brass) on --rs-bg 4.9 / 8.8 and on a tab tint 4.3 (large, 14px bold+ only)
+   control edges (--rs-field-line) 3.6 / 4.6 on --rs-bg and 3.9 / 4.0 on --rs-surface; focus ring 4.9 / 10.4 on --rs-bg.
+   Top band: links #e9dfc0 13.9 and brand brass #d8b45c 9.4 on #081610 (dark) / 10.0 and 6.7 on #123626 (light);
+   the ring there is #f6c453, 8.2 / 11.4. Index tabs: #f2f6f1 on #13241a 14.9 (light), #0c1d15 on #d9b45a 8.8 (dark). */
+:root {
+  --rs-bg: #f2f6f1; --rs-surface: #fbfcf9; --rs-fg: #13241a; --rs-muted: #4a5d50; --rs-line: #cdd8cf; --rs-field-line: #6f8576;
+  --rs-hover: rgb(18 54 38 / 7%); --rs-accent: #1e5a3c; --rs-button: #1d4a33; --rs-button-hover: #143826; --rs-on-button: #ffffff;
+  --rs-focus: #8a6514; --rs-tag-bg: #e1eadf; --rs-tag-fg: #2c4a39; --rs-code-bg: #e8eee6; --rs-code-fg: #13241a; --rs-quote: #8a6514;
+  --rs-font: var(--font-serif), var(--font-thai-serif), "Noto Serif Thai", Georgia, "Times New Roman", serif;
+  --rs-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --kh-band: #123626; --kh-band-fg: #e9dfc0; --kh-band-brand: #d8b45c; --kh-band-focus: #f6c453;
+  --kh-brass: #8a6514; --kh-tab-bg: #13241a; --kh-tab-fg: #f2f6f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rs-bg: #0c1d15; --rs-surface: #132a1e; --rs-fg: #ebefe6; --rs-muted: #a9baae; --rs-line: #284536; --rs-field-line: #6e8a77;
+    --rs-hover: rgb(217 180 90 / 9%); --rs-accent: #d9b45a; --rs-button: #d1aa52; --rs-button-hover: #e0bb66; --rs-on-button: #10211a;
+    --rs-focus: #e6c46a; --rs-tag-bg: #1c3a2a; --rs-tag-fg: #cfdccf; --rs-code-bg: #10251a; --rs-code-fg: #ebefe6; --rs-quote: #d9b45a;
+    --kh-band: #081610; --kh-brass: #d9b45a; --kh-tab-bg: #d9b45a; --kh-tab-fg: #0c1d15;
+  }
+}
+
+/* Top band: bottle green with a brass rule, like the lintel over a reading-room door. */
+.rs-top { background: var(--kh-band); border-bottom: 3px solid #b8893a; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rs-top :focus-visible { outline-color: var(--kh-band-focus); }
+.rs-brand { color: var(--kh-band-brand); font-size: 21px; font-weight: 600; letter-spacing: .01em; }
+.rs-brand small { color: var(--kh-band-fg); font-family: var(--rs-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.rs-nav a { color: var(--kh-band-fg); font-size: 17px; border-radius: 6px; }
+.rs-nav a:hover { background: rgb(255 255 255 / 9%); }
+.rs-nav a[aria-current="page"] { color: var(--kh-band-brand); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+/* Headings in Newsreader; labels and numbers in Plex Mono, like call numbers on a spine. */
+.rs-head h1, .rs-article-head h1 { font-size: clamp(38px, 6vw, 64px); font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
+.rs-eyebrow { color: var(--kh-brass); font-family: var(--rs-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.rs-lede { font-style: italic; }
+.rs-lede:lang(th) { font-style: normal; }
+.rs-entry h2, .rs-entry h3 { font-size: 23px; font-weight: 600; letter-spacing: 0; }
+.rs-entry-meta, .rs-meta, .rs-count, .kh-side small, .rs-chip small { font-family: var(--rs-mono); font-size: 13px; letter-spacing: .02em; }
+.rs-entry-summary { font-size: 17px; }
+.rs-tag { min-height: 26px; border: 1px solid var(--rs-field-line); border-radius: 3px; background: transparent; color: var(--rs-tag-fg); font-family: var(--rs-mono); font-size: 12px; letter-spacing: .02em; }
+.rs-button, .rs-plain, .rs-chip, .rs-search input, .rs-back, .rs-copy, .rs-skip { border-radius: 6px; }
+.rs-chip { font-size: 16px; }
+.rs-pager a, .rs-empty, .rs-prose pre, .rs-list[data-layout="cards"] .rs-entry { border-radius: 4px; }
+.rs-prose { font-size: 19px; }
+.rs-prose :where(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -.01em; }
+.rs-article-head { border-bottom: 3px double var(--rs-field-line); }
+
+/* Signature: card-catalogue index tabs. Each section's heading is a tab standing on the rule of its drawer, and the
+   tabs step to the right down the page, the way guide cards are staggered in a catalogue drawer. */
+.kh-start > h2, .kh-side h2, .kh-drawer > .rs-section-head h2 {
+  display: inline-block; margin: 0; padding: 7px 18px 5px; border-radius: 8px 8px 0 0; background: var(--kh-tab-bg); color: var(--kh-tab-fg);
+  font-family: var(--rs-mono); font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; line-height: 1.3;
+}
+.kh-start > h2 + *, .kh-side h2 + ul { border-top: 3px solid var(--kh-tab-bg); }
+.kh-side section:nth-child(2) h2 { margin-left: 28%; }
+.kh-start { padding-bottom: 8px; }
+.kh-start .rs-list > li { padding-inline: 16px; background: var(--rs-surface); }
+.kh-start .rs-list > li + li { border-top: 1px dashed var(--rs-field-line); }
+.kh-side a { border-bottom-style: dashed; border-bottom-color: var(--rs-field-line); }
+.kh-side a:hover { color: var(--rs-accent); }
+/* The main list reads as a drawer of cards: a hole-punch mark at each card's foot, like a catalogue card on its rod. */
+.kh-home-main > .rs-list > li { position: relative; }
+.kh-home-main > .rs-list > li::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; border: 1px solid var(--rs-field-line); border-radius: 50%; background: var(--rs-bg); pointer-events: none; }
+@media (forced-colors: active) {
+  .kh-start > h2, .kh-side h2 { border: 1px solid CanvasText; }
+  .rs-top { border-bottom-color: CanvasText; }
+}
+@media (max-width: 640px) {
+  .kh-side section:nth-child(2) h2 { margin-left: 18%; }
+  .kh-start .rs-list > li { padding-inline: 12px; }
+}
+/* Newsreader has a shorter content box than the old sans: 2px of inline padding keeps a one-line title link over the
+   24px target minimum (the whole entry is still the click area through the link's ::after). */
+.rs-entry-link { padding-block: 2px; }
