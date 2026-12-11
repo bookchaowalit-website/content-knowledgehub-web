@@ -35,7 +35,7 @@
   --rs-quote: #0066cc;
   --rs-leading: 1.65;
   --rs-measure: 68ch;
-  --rs-font: var(--font-geist-sans, -apple-system), -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", "Sukhumvit Set", Thonburi, sans-serif;
+  --rs-font: var(--font-thai), var(--font-geist-sans, -apple-system), -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", "Sukhumvit Set", Thonburi, sans-serif;
   --rs-mono: var(--font-geist-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
@@ -127,7 +127,7 @@
 .rs-entry-meta { order: 1; margin: 0; color: var(--rs-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .rs-entry-summary { order: 3; margin: 0; max-width: var(--rs-measure); color: var(--rs-muted); font-size: 16px; line-height: var(--rs-leading); overflow-wrap: anywhere; }
 .rs-entry .rs-tags { order: 4; margin-top: 4px; }
-.rs-entry h2:lang(th), .rs-entry h3:lang(th) { line-height: 1.5; }
+.rs-entry h2:lang(th), .rs-entry h3:lang(th) { line-height: 1.5; letter-spacing: 0; }
 
 /* Tags: labels, not controls (filtering happens with .rs-chip). A long tag wraps inside its row, like a chip. */
 .rs-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
