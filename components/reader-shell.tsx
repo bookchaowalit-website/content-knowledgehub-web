@@ -95,6 +95,9 @@ function MetaLine({ date, meta = [] }: { date?: string; meta?: string[] }) {
   return <p className="rs-entry-meta">{parts.map((part, i) => <span key={i}>{i > 0 ? " · " : null}{part}</span>)}</p>;
 }
 
+/** Thai text carries lang="th" on its own element, so the shell gives it the taller Thai line height. */
+const thaiLang = (text: string) => (/[\u0E00-\u0E7F]/.test(text) ? "th" : undefined);
+
 /** Index rows (default) or cards. Each title link covers its whole entry, so the entry is one large target. */
 export function EntryList({ entries, layout = "rows", headingLevel = 2 }: { entries: Entry[]; layout?: "rows" | "cards"; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
@@ -104,9 +107,9 @@ export function EntryList({ entries, layout = "rows", headingLevel = 2 }: { entr
       {entries.map((entry) => (
         <li key={entry.href}>
           <article className="rs-entry">
-            <Heading><a className="rs-entry-link" href={entry.href}>{entry.title}</a></Heading>
+            <Heading lang={thaiLang(entry.title)}><a className="rs-entry-link" href={entry.href}>{entry.title}</a></Heading>
             <MetaLine date={entry.date} meta={entry.meta} />
-            {entry.summary ? <p className="rs-entry-summary">{entry.summary}</p> : null}
+            {entry.summary ? <p className="rs-entry-summary" lang={thaiLang(entry.summary)}>{entry.summary}</p> : null}
             {entry.tags ? <Tags tags={entry.tags} /> : null}
           </article>
         </li>
