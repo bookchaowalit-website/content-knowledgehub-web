@@ -22,3 +22,20 @@ html, body { margin: 0; background: var(--rs-bg); }
 .kh-private .prose pre { overflow-x: auto; max-width: 100%; padding: 0.9em 1em; border-radius: 6px; background: #f3f4f6; font-size: 0.85rem; line-height: 1.5; }
 .kh-private .prose code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 @media (max-width: 640px) { .kh-private article.p-8 { padding: 1.25rem; } }
+
+/* Home (site-local; reader-shell.css stays byte for byte with the shell). A side column of shelves and tags
+   sits beside the list on laptops and moves below it on narrower screens. */
+.kh-home { display: grid; gap: 48px; }
+.kh-home-main { display: grid; gap: 40px; min-width: 0; }
+.kh-start > h2 { margin: 0 0 8px; font-size: 22px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
+.kh-side { display: grid; gap: 32px; align-content: start; min-width: 0; }
+.kh-side h2 { margin: 0 0 4px; color: var(--rs-muted); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+.kh-side ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.kh-side a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--rs-line); color: var(--rs-fg); font-size: 15px; text-decoration: none; overflow-wrap: anywhere; }
+.kh-side a:hover { color: var(--rs-accent); text-decoration: underline; text-underline-offset: 3px; }
+.kh-side a[aria-current="page"] { color: var(--rs-accent); font-weight: 600; }
+.kh-side a:focus-visible { outline: 3px solid var(--rs-focus); outline-offset: 2px; border-radius: 4px; }
+.kh-side small { flex: none; color: var(--rs-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) {
+  .kh-home { grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 56px; }
+}

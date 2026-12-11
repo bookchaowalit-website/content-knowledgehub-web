@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { socialCard } from '../../lib/social-card';
-import { SHELVES, ShelfView, SITE } from '@/components/hub-views';
+import { AboutView, isInternal, SHELVES, SITE } from '@/components/hub-views';
 import { getEntries } from '@/lib/mdx';
 
 export const metadata: Metadata = {
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   twitter: { ...socialCard(SITE).twitter, title: SHELVES.docs.title, description: SHELVES.docs.lede },
 };
 
-export default function ShelfPage() {
-  return <ShelfView shelf="docs" entries={getEntries('docs')} />;
+// /docs is the About and source area: the internal pages that are kept off the reading list.
+export default function AboutPage() {
+  return <AboutView entries={getEntries().filter(isInternal)} />;
 }

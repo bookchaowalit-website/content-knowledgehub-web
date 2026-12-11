@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { EntryView, HomeView, ShelfView, langOf, type HubEntry } from "@/components/hub-views";
+import { AboutView, EntryView, HomeView, ShelfView, isInternal, langOf, readingMinutes, type HubEntry } from "@/components/hub-views";
 import { renderArticle, wrapTables } from "@/lib/render-entry";
 import Home from "@/app/page";
 import KnowledgePage from "@/app/knowledge/page";
@@ -38,9 +38,9 @@ describe("home", () => {
   it("puts search and shelf chips first, then every entry with a count", () => {
     const host = page(<HomeView entries={entries} />);
     expect(host.querySelectorAll("h1").length).toBe(1);
-    expect(host.querySelector(".rs-count")?.textContent).toBe("4 entries");
-    expect(texts(host, ".rs-chip")).toEqual(["All4", "Knowledge2", "Diary1", "Docs1"]);
-    expect(host.querySelector('.rs-chip[aria-current="page"]')?.textContent).toBe("All4");
+    expect(host.querySelector(".rs-count")?.textContent).toBe("3 entries");
+    expect(texts(host, ".rs-chip")).toEqual(["All3", "Knowledge2", "Diary1"]);
+    expect(host.querySelector('.rs-chip[aria-current="page"]')?.textContent).toBe("All3");
     expect(host.querySelector('.rs-entry-link[href="/diary/store"]')).not.toBeNull();
     expect(host.querySelector('.rs-foot a[href="https://bookchaowalit.com/"]')?.textContent).toBe("More projects");
     expect(host.textContent).not.toMatch(/private archive/i);
@@ -48,8 +48,8 @@ describe("home", () => {
 
   it("filters by query and shelf, and chip counts follow the query", () => {
     const host = page(<HomeView entries={entries} q="storage" shelf="diary" />);
-    expect(host.querySelector(".rs-count")?.textContent).toBe("Showing 1 of 4 entries in Diary for “storage”");
-    expect(texts(host, ".rs-chip")).toEqual(["All4", "Knowledge2", "Diary1", "Docs1"]);
+    expect(host.querySelector(".rs-count")?.textContent).toBe("Showing 1 of 3 entries in Diary for “storage”");
+    expect(texts(host, ".rs-chip")).toEqual(["All3", "Knowledge2", "Diary1"]);
     expect(host.querySelector('.rs-chip[aria-current="page"]')?.textContent).toBe("Diary1");
     expect(host.querySelector('input[type="hidden"][name="shelf"]')?.getAttribute("value")).toBe("diary");
     expect(host.querySelector('.rs-search a[href="/?shelf=diary#rs-search-q"]')?.textContent).toBe("Clear");
@@ -57,7 +57,7 @@ describe("home", () => {
 
   it("counts only matching entries per shelf", () => {
     const host = page(<HomeView entries={entries} q="big" />);
-    expect(texts(host, ".rs-chip")).toEqual(["All1", "Knowledge1", "Diary0", "Docs0"]);
+    expect(texts(host, ".rs-chip")).toEqual(["All1", "Knowledge1", "Diary0"]);
   });
 
   it("says when nothing matches, with a way back, and ignores an unknown shelf", () => {
@@ -65,7 +65,7 @@ describe("home", () => {
     expect(none.querySelector(".rs-empty h2")?.textContent).toBe("No entries match");
     expect(none.querySelector('.rs-empty a[href="/"]')).not.toBeNull();
     const odd = page(<HomeView entries={entries} shelf="nope" />);
-    expect(odd.querySelector(".rs-count")?.textContent).toBe("4 entries");
+    expect(odd.querySelector(".rs-count")?.textContent).toBe("3 entries");
   });
 
   it("has a nothing-yet state", () => {
@@ -215,5 +215,83 @@ describe("site files", () => {
   it("sends /more-projects to the main site with a permanent redirect", async () => {
     const redirects = await nextConfig.redirects!();
     expect(redirects).toContainEqual({ source: "/more-projects", destination: "https://bookchaowalit.com/", permanent: true });
+  });
+});
+
+const long = (words: number) => Array.from({ length: words }, () => "word").join(" ");
+
+describe("reader list", () => {
+  it("counts reading time from words, never less than one minute", () => {
+    expect(readingMinutes(long(440))).toBe(2);
+    expect(readingMinutes("")).toBe(1);
+    expect(readingMinutes(`  ${long(10)}\n\n`)).toBe(1);
+  });
+
+  it("opens with Start here: up to three featured entries, with excerpt and reading time", () => {
+    const feature = (slug: string, title: string, category: string, content = "Body text.") => {
+      const item = entry(slug, category, title, ["storage"], "2026-10-15", content);
+      item.frontmatter.featured = true;
+      item.frontmatter.description = `${title} summary`;
+      return item;
+    };
+    const set = [
+      feature("a", "Alpha", "knowledge", long(440)),
+      feature("b", "Beta", "knowledge"),
+      feature("c", "Gamma", "diary"),
+      feature("d", "Delta", "knowledge"),
+      entry("e", "knowledge", "Plain", ["x"]),
+    ];
+    const host = page(<HomeView entries={set} />);
+    const start = host.querySelector(".kh-start");
+    expect(start?.querySelector("h2")?.textContent).toBe("Start here");
+    expect(texts(start as Element, "h3")).toEqual(["Alpha", "Beta", "Gamma"]);
+    expect(start?.querySelector('.rs-entry-link[href="/knowledge/a"]')).not.toBeNull();
+    expect(start?.querySelector(".rs-entry-summary")?.textContent).toBe("Alpha summary");
+    expect(start?.textContent).toContain("2 min read");
+    expect(Boolean((start as Element).compareDocumentPosition(host.querySelector(".rs-toolbar") as Element) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(page(<HomeView entries={set} q="alpha" />).querySelector(".kh-start")).toBeNull();
+    expect(page(<HomeView entries={set} shelf="diary" />).querySelector(".kh-start")).toBeNull();
+    expect(page(<HomeView entries={set} tag="storage" />).querySelector(".kh-start")).toBeNull();
+    expect(page(<HomeView entries={[entry("x", "knowledge", "No feature", [])]} />).querySelector(".kh-start")).toBeNull();
+  });
+
+  it("keeps internal pages off the reading list and lists them on About and source", () => {
+    const path = entry("path", "knowledge", "File path", ["routing"]);
+    path.frontmatter.internal = true;
+    const set = [entry("bigint", "knowledge", "Big integers", ["BigInt"]), entry("policy", "docs", "Publication policy", ["publication"]), path];
+    const home = page(<HomeView entries={set} />);
+    expect(home.querySelector('.rs-entry-link[href="/docs/policy"]')).toBeNull();
+    expect(home.querySelector('.rs-entry-link[href="/knowledge/path"]')).toBeNull();
+    expect(home.querySelector(".rs-count")?.textContent).toBe("1 entry");
+    expect(texts(home, ".rs-chip")).toEqual(["All1", "Knowledge1"]);
+    expect(page(<ShelfView shelf="knowledge" entries={set} />).querySelectorAll(".rs-entry").length).toBe(1);
+    expect(page(<HomeView entries={set} shelf="docs" />).querySelector(".rs-count")?.textContent).toBe("1 entry");
+    const about = page(<AboutView entries={set.filter(isInternal)} />);
+    expect(about.querySelector("h1")?.textContent).toBe("About and source");
+    expect(about.querySelector('.rs-nav a[aria-current="page"]')?.textContent).toBe("About");
+    expect(about.querySelector('.rs-entry-link[href="/docs/policy"]')).not.toBeNull();
+    expect(about.querySelector('.rs-entry-link[href="/knowledge/path"]')).not.toBeNull();
+    expect(page(<AboutView entries={[]} />).querySelector(".rs-empty h2")?.textContent).toBe("Nothing here yet");
+  });
+
+  it("browses by tag from the side column, with counts, and filters the list by tag", () => {
+    const set = [
+      entry("bigint", "knowledge", "Big integers", ["BigInt", "numbers"]),
+      entry("sort", "knowledge", "Copy before sort", ["arrays", "numbers"], "2026-10-14"),
+      entry("store", "diary", "Storage note", ["storage"]),
+    ];
+    const host = page(<HomeView entries={set} />);
+    expect(texts(host, ".kh-side a")).toEqual(["Knowledge2", "Diary1", "numbers2", "arrays1", "BigInt1", "storage1"]);
+    expect(host.querySelector('.kh-side a[href="/?tag=numbers"]')).not.toBeNull();
+    const filtered = page(<HomeView entries={set} tag="numbers" />);
+    expect(filtered.querySelector(".rs-count")?.textContent).toBe("Showing 2 of 3 entries in #numbers");
+    expect(texts(filtered, ".rs-entry-link")).toEqual(["Big integers", "Copy before sort"]);
+    expect(filtered.querySelector('.rs-entry-link[href="/knowledge/bigint?tag=numbers"]')).not.toBeNull();
+    expect(filtered.querySelector('.kh-side a[aria-current="page"]')?.textContent).toBe("numbers2");
+    expect(filtered.querySelector('.rs-chip[aria-current="page"]')?.textContent).toBe("All2");
+    expect(filtered.querySelector('input[type="hidden"][name="tag"]')?.getAttribute("value")).toBe("numbers");
+    expect(page(<HomeView entries={set} tag="not-a-tag" />).querySelector(".rs-count")?.textContent).toBe("3 entries");
+    const back = page(<EntryView shelf="knowledge" entry={set[0]} html="" siblings={set.slice(0, 2)} tag="numbers" />);
+    expect(back.querySelector(".rs-back")?.getAttribute("href")).toBe("/?tag=numbers");
   });
 });

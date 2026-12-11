@@ -57,3 +57,12 @@ test('an unquoted YAML date (as in the README example) stays a YYYY-MM-DD string
   assert.equal(typeof entry.frontmatter.date, 'string');
   assert.equal(parseEntry('diary', 'example', '---\ntitle: Example\ndate: "2026-02-23"\n---\nBody').frontmatter.date, '2026-02-23');
 });
+
+test('Start here is two or three reader-facing entries, each flagged featured', () => {
+  const featured = getEntries().filter((entry) => entry.frontmatter.featured === true);
+  assert.ok(featured.length >= 2 && featured.length <= 3, `featured: ${featured.length}`);
+  for (const entry of featured) {
+    assert.notEqual(entry.frontmatter.category, 'docs', entry.slug);
+    assert.notEqual(entry.frontmatter.internal, true, entry.slug);
+  }
+});
