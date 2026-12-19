@@ -39,3 +39,147 @@ html, body { margin: 0; background: var(--rs-bg); }
 @media (min-width: 1024px) {
   .kh-home { grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: 56px; }
 }
+
+/* ── Reading room identity (2026-12-11) ─────────────────────────────────────────────────────────────────────
+   A library reading room: bottle-green band and brass, Newsreader with Noto Serif Thai, IBM Plex Mono for call
+   numbers (dates, counts). reader-shell.css stays byte for byte with the shell: the site's look is these token
+   overrides and the .kh-* rules below. Contrast (WCAG formula, light / dark):
+   --rs-fg on --rs-bg 14.9 / 15.0; --rs-muted on --rs-bg 6.5 / 8.6 and on --rs-surface 6.9 / 7.5;
+   --rs-accent on --rs-bg 7.4 / 8.8 and on --rs-surface 7.9 / 7.7; --rs-on-button on --rs-button 10.1 / 7.6;
+   --rs-tag-fg on --rs-tag-bg 7.9 / 8.8; brass text (--kh-brass) on --rs-bg 4.9 / 8.8 and on a tab tint 4.3 (large, 14px bold+ only)
+   control edges (--rs-field-line) 3.6 / 4.6 on --rs-bg and 3.9 / 4.0 on --rs-surface; focus ring 4.9 / 10.4 on --rs-bg.
+   Top band: links #e9dfc0 13.9 and brand brass #d8b45c 9.4 on #081610 (dark) / 10.0 and 6.7 on #123626 (light);
+   the ring there is #f6c453, 8.2 / 11.4. Index tabs: #f2f6f1 on #13241a 14.9 (light), #0c1d15 on #d9b45a 8.8 (dark). */
+:root {
+  --rs-bg: #f2f6f1; --rs-surface: #fbfcf9; --rs-fg: #13241a; --rs-muted: #4a5d50; --rs-line: #cdd8cf; --rs-field-line: #6f8576;
+  --rs-hover: rgb(18 54 38 / 7%); --rs-accent: #1e5a3c; --rs-button: #1d4a33; --rs-button-hover: #143826; --rs-on-button: #ffffff;
+  --rs-focus: #8a6514; --rs-tag-bg: #e1eadf; --rs-tag-fg: #2c4a39; --rs-code-bg: #e8eee6; --rs-code-fg: #13241a; --rs-quote: #8a6514;
+  --rs-font: var(--font-serif), var(--font-thai-serif), "Noto Serif Thai", Georgia, "Times New Roman", serif;
+  --rs-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --kh-band: #123626; --kh-band-fg: #e9dfc0; --kh-band-brand: #d8b45c; --kh-band-focus: #f6c453;
+  --kh-brass: #8a6514; --kh-tab-bg: #13241a; --kh-tab-fg: #f2f6f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rs-bg: #0c1d15; --rs-surface: #132a1e; --rs-fg: #ebefe6; --rs-muted: #a9baae; --rs-line: #284536; --rs-field-line: #6e8a77;
+    --rs-hover: rgb(217 180 90 / 9%); --rs-accent: #d9b45a; --rs-button: #d1aa52; --rs-button-hover: #e0bb66; --rs-on-button: #10211a;
+    --rs-focus: #e6c46a; --rs-tag-bg: #1c3a2a; --rs-tag-fg: #cfdccf; --rs-code-bg: #10251a; --rs-code-fg: #ebefe6; --rs-quote: #d9b45a;
+    --kh-band: #081610; --kh-brass: #d9b45a; --kh-tab-bg: #d9b45a; --kh-tab-fg: #0c1d15;
+  }
+}
+
+/* Top band: bottle green with a brass rule, like the lintel over a reading-room door. */
+.rs-top { background: var(--kh-band); border-bottom: 3px solid #b8893a; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rs-top :focus-visible { outline-color: var(--kh-band-focus); }
+.rs-brand { color: var(--kh-band-brand); font-size: 21px; font-weight: 600; letter-spacing: .01em; }
+.rs-brand small { color: var(--kh-band-fg); font-family: var(--rs-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.rs-nav a { color: var(--kh-band-fg); font-size: 17px; border-radius: 6px; }
+.rs-nav a:hover { background: rgb(255 255 255 / 9%); }
+.rs-nav a[aria-current="page"] { color: var(--kh-band-brand); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+/* Headings in Newsreader; labels and numbers in Plex Mono, like call numbers on a spine. */
+.rs-head h1, .rs-article-head h1 { font-size: clamp(38px, 6vw, 64px); font-weight: 500; letter-spacing: -.02em; line-height: 1.05; }
+.rs-eyebrow { color: var(--kh-brass); font-family: var(--rs-mono); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.rs-lede { font-style: italic; }
+.rs-lede:lang(th) { font-style: normal; }
+.rs-entry h2, .rs-entry h3 { font-size: 23px; font-weight: 600; letter-spacing: 0; }
+.rs-entry-meta, .rs-meta, .rs-count, .kh-side small, .rs-chip small { font-family: var(--rs-mono); font-size: 13px; letter-spacing: .02em; }
+.rs-entry-summary { font-size: 17px; }
+.rs-tag { min-height: 26px; border: 1px solid var(--rs-field-line); border-radius: 3px; background: transparent; color: var(--rs-tag-fg); font-family: var(--rs-mono); font-size: 12px; letter-spacing: .02em; }
+.rs-button, .rs-plain, .rs-chip, .rs-search input, .rs-back, .rs-copy, .rs-skip { border-radius: 6px; }
+.rs-chip { font-size: 16px; }
+.rs-pager a, .rs-empty, .rs-prose pre, .rs-list[data-layout="cards"] .rs-entry { border-radius: 4px; }
+.rs-prose { font-size: 19px; }
+.rs-prose :where(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -.01em; }
+.rs-article-head { border-bottom: 3px double var(--rs-field-line); }
+
+/* Signature: card-catalogue index tabs. Each section's heading is a tab standing on the rule of its drawer, and the
+   tabs step to the right down the page, the way guide cards are staggered in a catalogue drawer. */
+.kh-start > h2, .kh-side h2, .kh-drawer > .rs-section-head h2 {
+  display: inline-block; margin: 0; padding: 7px 18px 5px; border-radius: 8px 8px 0 0; background: var(--kh-tab-bg); color: var(--kh-tab-fg);
+  font-family: var(--rs-mono); font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; line-height: 1.3;
+}
+.kh-start > h2 + *, .kh-side h2 + ul { border-top: 3px solid var(--kh-tab-bg); }
+.kh-side section:nth-child(2) h2 { margin-left: 28%; }
+.kh-start { padding-bottom: 8px; }
+.kh-start .rs-list > li { padding-inline: 16px; background: var(--rs-surface); }
+.kh-start .rs-list > li + li { border-top: 1px dashed var(--rs-field-line); }
+.kh-side a { border-bottom-style: dashed; border-bottom-color: var(--rs-field-line); }
+.kh-side a:hover { color: var(--rs-accent); }
+/* The main list reads as a drawer of cards: a hole-punch mark at each card's foot, like a catalogue card on its rod. */
+.kh-home-main > .rs-list > li { position: relative; }
+.kh-home-main > .rs-list > li::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; border: 1px solid var(--rs-field-line); border-radius: 50%; background: var(--rs-bg); pointer-events: none; }
+@media (forced-colors: active) {
+  .kh-start > h2, .kh-side h2 { border: 1px solid CanvasText; }
+  .rs-top { border-bottom-color: CanvasText; }
+}
+@media (max-width: 640px) {
+  .kh-side section:nth-child(2) h2 { margin-left: 18%; }
+  .kh-start .rs-list > li { padding-inline: 12px; }
+}
+/* Newsreader has a shorter content box than the old sans: 2px of inline padding keeps a one-line title link over the
+   24px target minimum (the whole entry is still the click area through the link's ::after). */
+.rs-entry-link { padding-block: 2px; }
+
+/* ── Round 2 (2026-12-11): the reading-room entrance ───────────────────────────────────────────────────────────
+   Tech Space and Goals no longer share this site's band, search or chips. The top is now a centred library
+   masthead on the page itself (no dark band): a thin bottle-green lintel, a brass open-book mark, the name set
+   large, the reader's name in small capitals, and the shelves between two brass rules. Search sits in a catalogue
+   drawer front (brass label holder, a cup-pull Search button), the filters are index tabs standing on the drawer's
+   rule, and the footer is a centred colophon under a brass rule with a diamond.
+   Contrast added here (light / dark): brand #1e5a3c on --rs-bg 7.4 / brand --rs-accent 8.8; nav --rs-fg 14.9 / 15.0;
+   Search button #ffffff on #7a5810 6.5 / #10211a on #d1aa52 7.6; label holder --kh-brass-ink on --rs-bg 6.0 / 8.8;
+   selected tab --kh-tab-fg on --kh-tab-bg 14.9 / 8.8. Rules, lintel and the ornaments are decoration. */
+:root { --kh-rule: #b8893a; --kh-brass-ink: #7a5810; --kh-pull: #7a5810; --kh-on-pull: #ffffff; --kh-brand: #1e5a3c; }
+@media (prefers-color-scheme: dark) { :root { --kh-rule: #9c7a2e; --kh-brass-ink: #d9b45a; --kh-pull: #d1aa52; --kh-on-pull: #10211a; --kh-brand: #d9b45a; } }
+
+/* The masthead stays sticky above 640px, as the shared top bar is: it slides up until only the reader's name and the
+   shelves are left, so the shelves stay in reach while reading. The offset is the lintel, the top padding, the book
+   mark and the name's line (6 + 22 + 28 + 2 + 1.5 x the name's size); it is static on phones, as before. */
+.rs-top { top: calc(-58px - 1.5 * clamp(28px, 4vw, 36px)); flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 22px clamp(16px, 4vw, 32px) 0; background: var(--rs-bg); border-top: 6px solid var(--kh-band); border-bottom: 0; }
+.rs-top :focus-visible { outline-color: var(--rs-focus); }
+.rs-brand { flex-direction: column; align-items: center; gap: 2px; padding-top: 0; color: var(--kh-brand); font-size: clamp(28px, 4vw, 36px); font-weight: 500; letter-spacing: -.01em; text-align: center; }
+.rs-brand::before { content: ""; width: 40px; height: 22px; margin-bottom: 6px; background: linear-gradient(90deg, transparent calc(50% - 1px), var(--rs-bg) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--kh-rule); clip-path: polygon(0 0, 50% 22%, 100% 0, 100% 80%, 50% 100%, 0 80%); }
+.rs-brand small { color: var(--rs-muted); font-family: var(--rs-font); font-size: 13px; font-variant: small-caps; letter-spacing: .14em; text-transform: lowercase; }
+.rs-nav { align-self: stretch; margin-top: 10px; border-block: 3px double var(--kh-rule); }
+.rs-nav ul { justify-content: center; gap: 0 clamp(4px, 2vw, 18px); }
+.rs-nav a { color: var(--rs-fg); font-size: 17px; font-style: italic; border-radius: 0; }
+.rs-nav a:hover { background: var(--rs-hover); }
+.rs-nav a[aria-current="page"] { color: var(--rs-accent); font-weight: 600; text-decoration: underline; text-decoration-color: var(--kh-rule); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+/* Search: a catalogue drawer front with a brass label holder and a cup pull. */
+.kh-home-main > .rs-toolbar { gap: 14px; padding: 22px 20px 14px; border: 1px solid var(--rs-line); border-top: 5px solid var(--kh-band); background: var(--rs-surface); }
+.rs-search { gap: 10px; }
+.rs-search-label { justify-self: start; padding: 2px 12px; border: 2px solid var(--kh-rule); background: var(--rs-bg); color: var(--kh-brass-ink); font-family: var(--rs-mono); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.rs-search input { border-radius: 0; background: var(--rs-bg); }
+.rs-search .rs-button { padding: 0 26px; border-radius: 4px 4px 22px 22px; background: var(--kh-pull); color: var(--kh-on-pull); font-family: var(--rs-mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+.rs-search .rs-button:hover { background: var(--rs-button-hover); color: var(--rs-on-button); }
+/* Filters: index tabs standing on the drawer's rule. */
+.kh-home-main > .rs-toolbar .rs-chips { margin-inline: -20px; padding-inline: 20px; border-bottom: 3px solid var(--kh-tab-bg); }
+.rs-chips ul { align-items: flex-end; gap: 4px; }
+.rs-chip { min-height: 44px; padding: 6px 16px 4px; border: 1px solid var(--rs-field-line); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--rs-bg); color: var(--rs-fg); }
+.rs-chip[aria-current="page"], .rs-chip[aria-pressed="true"] { border-color: var(--kh-tab-bg); background: var(--kh-tab-bg); color: var(--kh-tab-fg); }
+
+/* Footer: a centred colophon under a brass rule with a diamond. */
+.rs-foot { position: relative; justify-content: center; margin-top: 16px; padding-top: 22px; border-top: 3px double var(--kh-rule); text-align: center; }
+.rs-foot::before { content: ""; position: absolute; top: -9px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border: 2px solid var(--kh-rule); background: var(--rs-bg); transform: rotate(45deg); }
+.rs-foot a { font-style: italic; }
+.rs-foot p { font-size: 14px; }
+
+@media (max-width: 640px) {
+  .rs-top { padding-top: 16px; }
+  .rs-nav { margin-left: 0; }
+  .kh-home-main > .rs-toolbar { padding: 18px 14px 12px; }
+  .kh-home-main > .rs-toolbar .rs-chips { margin-inline: -14px; padding-inline: 14px; }
+  .rs-search .rs-button { flex: 1 1 auto; }
+}
+@media (forced-colors: active) {
+  .rs-brand::before, .rs-foot::before { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
+  .rs-chip { border: 1px solid CanvasText; }
+  /* The selected tab keeps the reader's own highlight colours, as the shared shell sets them. */
+  .rs-chip[aria-current="page"], .rs-chip[aria-pressed="true"] { border-color: Highlight; background: Highlight; color: HighlightText; }
+}
+/* What stays stuck is taller than the shared bar (name line + shelves, which can wrap to two rows below 1024px). */
+html { scroll-padding-top: 104px; }
+@media (min-width: 641px) and (max-width: 1023px) { html { scroll-padding-top: 148px; } }
+@media (max-width: 640px) { html { scroll-padding-top: 64px; } }
