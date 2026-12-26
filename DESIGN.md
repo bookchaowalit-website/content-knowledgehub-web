@@ -33,16 +33,16 @@ as card-catalogue index tabs.
 The review found Knowledge Hub, Tech Space and Goals alike (dark green band with a gold rule, pale green page, green
 search button, the same chips). Knowledge Hub keeps the green page (the other two moved off green); its chrome changed:
 
-- **Masthead, not a band:** the top bar is the page itself under a 6px bottle-green lintel: a brass open-book mark,
-  the name centred and large (`#1e5a3c`, 7.4 / brass 8.8 dark), the author in small capitals, and the shelves set in
-  italic between two brass double rules. It no longer sticks to the top.
+- **Page colour, not a band:** the top bar is the page itself under a 6px bottle-green lintel, closed by a brass double
+  rule: the name in green (`#1e5a3c`, 7.4 / brass 8.8 dark), the author in small capitals, the shelves in italic. Its
+  layout is the shell's: one row that stays stuck whole at the top above 640px, static on phones.
 - **Catalogue drawer search:** search, shelf filters and the count sit in a drawer front (card colour, green top
   edge); the label is a brass label holder (`#7a5810` on the page, 6.0 / `#d9b45a` 8.8); Search is a brass cup pull
   (white on `#7a5810` 6.5 / `#10211a` on `#d1aa52` 7.6).
 - **Index-tab filters:** the shelf chips are tabs standing on the drawer's 3px rule (10px top corners, no bottom
   edge); the selected tab is filled like the section tabs (14.9 / 8.8).
 - **Colophon footer:** links and the note centred under a brass double rule with a diamond, links in italic.
-- Fonts unchanged (Newsreader, Noto Serif Thai, IBM Plex Mono); rules, lintel, book mark and diamond are decoration
+- Fonts unchanged (Newsreader, Noto Serif Thai, IBM Plex Mono); rules, lintel and diamond are decoration
   and are drawn in CanvasText in forced colors.
 
 ## Pages
