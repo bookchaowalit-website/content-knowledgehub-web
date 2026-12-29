@@ -16,7 +16,7 @@ filing marks) is retired; its contrast and 10px labels did not meet the floor.
 **One line:** a library reading room: bottle-green band with a brass rule, serif text, and section headings
 as card-catalogue index tabs.
 
-- **Fonts** (`next/font` in `app/layout.tsx`): Newsreader (text and headings, italic ledes), Noto Serif Thai
+- **Fonts** (`app/fonts.ts`, files in `public/fonts`): Newsreader (text and headings, italic ledes), Noto Serif Thai
   (Thai glyphs fall through to it), IBM Plex Mono (dates, counts, tags, eyebrow, code), the call numbers.
 - **Palette** (overrides at the end of `app/globals.css`; light / dark, WCAG ratios on the page colour):
   page `#f2f6f1` / `#0c1d15`, card `#fbfcf9` / `#132a1e`, text `#13241a` / `#ebefe6` (14.9 / 15.0),
