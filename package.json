@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs && vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "test:e2e": "node e2e/run.mjs",
-    "posttest": "npm run test:e2e"
+    "posttest": "npm run test:e2e && npm run test:server -- --built",
+    "test:server": "node tests/server/run.mjs"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.8.0",

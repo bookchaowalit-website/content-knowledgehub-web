@@ -113,7 +113,7 @@ export async function handleMcpRequest(request: RpcRequest, content: ContentSour
         result = { tools: TOOLS };
         break;
       case 'tools/call':
-        result = await callTool(content, request.params?.name, request.params?.arguments);
+        result = await callTool(content, request.params?.name, request.params?.arguments ?? {});
         break;
       default:
         throw new RpcError(-32601, `Unknown method: ${String(request.method)}`);
