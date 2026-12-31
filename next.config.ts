@@ -33,6 +33,12 @@ const nextConfig: NextConfig = {
           { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' },
         ],
       },
+      // Stored documents as bytes: sandboxed. This rule comes after the one for every path, which would otherwise
+      // replace the route's own policy.
+      {
+        source: '/private/raw/:path*',
+        headers: [{ key: 'Content-Security-Policy', value: "sandbox; frame-ancestors 'self' https://bookchaowalit.com https://*.bookchaowalit.com" }],
+      },
       // The private shelf (SPEC-002) is owner-only: never cached, never indexed, 404s included.
       ...['/private', '/private/:path*'].map((source) => ({
         source,
